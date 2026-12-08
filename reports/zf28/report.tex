@@ -81,8 +81,8 @@ graph search, live financial lookups, rule-heavy tabular pricing, and historical
 \begin{itemize}
 \item \emph{event-order-planner}: produce a valid topological ordering of tasks with prerequisite constraints, or report
 that no valid order exists.
-\item \emph{flight-router}: compute a minimum-hop route between two airports or cities from OpenFlights
-\texttt{airports.dat} and \texttt{routes.dat}, or identify the specific reason no route exists.
+\item \emph{flight-router}: compute a minimum-hop route between two airports or cities from OpenFlights airport and
+route tables, or identify the specific reason no route exists.
 \item \emph{currency-exchange}: convert an amount on a historical date using European Central Bank (ECB) reference
 rates fetched from ECB endpoints, applying business-day rollback rules.
 \item \emph{parcel-postage}: compute USPS Ground Advantage retail postage from a rate table and origin ZIP zone chart,
@@ -140,12 +140,13 @@ Because each verifier derives its reference answer directly from input files or 
 any input immediately updates the expected result, while flexible equivalence checks (accepting any valid topological
 order or shortest route) prevent false rejections. At the same time, strict line-level and exact-decimal checking
 catches subtle corner cases, including off-by-one-cent rounding, missing nodes, wrong exception labels, and malformed
-output blocks. We implemented verifiers for cases 006--010 of each task and updated \emph{parcel-postage} cases 001,
-003, and 005 to read parcels directly from \texttt{orders.csv} instead of embedded constants. All 10 cases of each task pass the benchmark's task checker run with its case limit raised (the checker itself accepts
-only cases 001--005), and we read the verdict of every failed run (Table~\ref{tab:task0} and Appendix~\ref{app:task0}). A coding agent (Claude Code), following the course's \texttt{announcement/handoff.md}, wrote cases 006--010 and
-their verifiers and made the change to \emph{parcel-postage} 001, 003 and 005, from the prompt in
-Appendix~\ref{app:prompts}; the user prompts of all these cases are listed there too. \aw{[aw153: note which verifiers aw153 authored or
-updated.]}
+output blocks. Using a coding agent (Claude Code) following the course's handoff guide and the prompt in Appendix~\ref{app:prompts}, we
+authored cases 006--010 and their verifiers for all five tasks and updated \emph{parcel-postage} cases 001, 003, and 005
+to read parcels directly from \texttt{orders.csv} instead of embedded constants. All 10 cases per task pass the
+benchmark's task checker (with its 5-case limit raised), and we manually inspected every failed run's verdict
+(Table~\ref{tab:task0} and Appendix~\ref{app:task0}). The user prompts for all new and modified cases are listed in
+Appendix~\ref{app:prompts}. \aw{[aw153: note how aw153's verifiers were authored and checked, and include any prompts
+used.]}
 
 %-------------------------------------------------------------------------------
 \section{Idea and Hypothesis}
@@ -234,10 +235,8 @@ skill-list wording for harnesses without a \texttt{read} tool), and output trunc
 lines or 50\,KB while saving full output to disk) remain unchanged from \texttt{pi}.
 \end{itemize}
 Because no other loop or prompt logic changes, any performance difference isolates the shift from four ephemeral tools
-to a single persistent interpreter. The tool is \texttt{benchmark/pi-runner/src/repl.ts} and the substitution is in
-\texttt{benchmark/pi-runner/src/index.ts}; \texttt{benchmark/run.py} and \texttt{benchmark/config.yaml} register the
-harness. It reports version \texttt{1.8.0+repl.<first 8 hex of repl.ts's SHA-256>}, so any change to the tool starts its
-runs afresh.
+to a single persistent interpreter. The harness is registered under a content-hashed version identifier derived from the
+REPL module so any edit to the tool automatically invalidates prior cached runs.
 
 %-------------------------------------------------------------------------------
 \section{Evaluation Metrics}
@@ -282,7 +281,7 @@ model.
 cases) while preserving accuracy (\DeepSeekAllRightNew{} runs right vs.\ \DeepSeekAllRightBase{} for \texttt{pi}). Total
 input tokens changed by \DeepSeekAllInputChange{} (\DeepSeekAllInputLow{} to \DeepSeekAllInputHigh{}), an interval
 spanning zero. Cost fell more sharply than total input because the highest-priced components dropped:
-uncached input fell by \DeepSeekAllUncachedChange{} and output tokens by \DeepSeekAllOutputChange{}, whereas most of the
+uncached input fell by \DeepSeekAllUncachedSize{} and output tokens by \DeepSeekAllOutputSize{}, whereas most of the
 extra input on two tasks was served cheaply from the prompt cache. Task-level behavior splits cleanly: input and cost
 fell on \emph{event-order-planner}, \emph{flight-router}, and \emph{oscar-film-finder}, while input rose on
 \emph{currency-exchange} and \emph{parcel-postage}. Mean latency increased by \DeepSeekAllSecondsSize{} due to a
@@ -290,8 +289,8 @@ single outlier run (Section~\ref{sec:flight}); excluding that run, \texttt{pi-re
 versus \DeepSeekAllSecondsBase{}\,s for \texttt{pi}.
 
 \textbf{GLM-5.3 Flash (cross-model check).} With one run per case, \texttt{pi-repl} reduced total input tokens by \GLMAllInputSize{} (\GLMAllInputLow{} to \GLMAllInputHigh{}) and cost by \GLMAllCostSize{} (\GLMAllCostLow{} to
-\GLMAllCostHigh{}), with comparable accuracy (\GLMAllRightNew{} vs.\ \GLMAllRightBase{} runs right). Gains were largest on \emph{oscar-film-finder}, whereas on \emph{parcel-postage} input rose as on DeepSeek, and cost
-rose too.
+\GLMAllCostHigh{}), with comparable accuracy (\GLMAllRightNew{} vs.\ \GLMAllRightBase{} runs right). Gains were largest
+on \emph{oscar-film-finder}, whereas \emph{parcel-postage} saw increases in both input and cost.
 
 \begin{figure}[!htbp]
 \centering
@@ -338,8 +337,9 @@ rather than a failure of persistent state: the sandbox's Python runtime could no
 certificate, whereas \texttt{curl} (used naturally by \texttt{pi} via \texttt{bash}) succeeded immediately. Every
 \texttt{pi-repl} run (\CertErrorsNew{}, vs.\ \CertErrorsBase{} for \texttt{pi}) hit a Python certificate error first,
 injecting roughly \CertErrorText{} characters of tracebacks per run into the context before recovering by disabling
-verification (\CertOff{} runs) or shelling out to \texttt{curl} (\CertCurl{} runs), inflating tool output volume by \DeepSeekCurrencyExchangeTextSize{}. This shows a practical caveat of replacing shell tools with Python: a site whose certificate the interpreter cannot
-verify, though the shell's \texttt{curl} can, offsets the efficiency gains.
+verification (\CertOff{} runs) or shelling out to \texttt{curl} (\CertCurl{} runs), inflating tool output volume by
+\DeepSeekCurrencyExchangeTextSize{}. This highlights a practical caveat of replacing shell tools with Python: TLS
+verification failures that \texttt{curl} avoids can easily offset stateful efficiency gains.
 
 \subsection{parcel-postage}
 On DeepSeek, \texttt{pi-repl} increased input tokens by \DeepSeekParcelPostageInputSize{} while keeping cost roughly
@@ -350,7 +350,7 @@ flat (\DeepSeekParcelPostageCostChange{}) and accuracy identical (\DeepSeekParce
 prompt cache, total input rose while uncached input fell (\DeepSeekParcelPostageUncachedChange{}) and DeepSeek cost did
 not increase. On GLM, where uncached input rose as well (\GLMParcelPostageUncachedChange{}), the same increase in model calls (\GLMParcelPostageCallsBase{}
 to \GLMParcelPostageCallsNew{}) raised both input (\GLMParcelPostageInputChange{}) and cost
-(\GLMParcelPostageCostChange{}), so extra model turns can outweigh what kept state saves.
+(\GLMParcelPostageCostChange{}), suggesting that extra model turns can outweigh stateful reuse.
 
 \subsection{oscar-film-finder}
 \texttt{pi-repl} achieved its clearest validation of the hypothesis on \emph{oscar-film-finder}. On DeepSeek, it reduced input tokens by \DeepSeekOscarFilmFinderInputSize{} and cost by \DeepSeekOscarFilmFinderCostSize{} (improving on
@@ -388,9 +388,9 @@ unchanged accuracy (\DeepSeekAllRightNew{} vs.\ \DeepSeekAllRightBase{}), and sh
 three independent DeepSeek repeats whose aggregate shifts closely agree, our hypothesis is supported for cost and
 accuracy and conditionally supported for input tokens: persistent state substantially cuts tokens when agents load
 non-trivial datasets once and query them repeatedly (\emph{flight-router}, \emph{oscar-film-finder}) or benefit from a
-smaller tool schema (\emph{event-order-planner}), whereas gains can be eroded when the interpreter cannot verify a certificate that the shell's \texttt{curl} accepts
-(\emph{currency-exchange}) or encourages extra interactive model turns (\emph{parcel-postage}).
-Letting the interpreter verify the ECB's certificate as \texttt{curl} does would remove the largest overhead the
+smaller tool schema (\emph{event-order-planner}), whereas gains can be eroded when the interpreter hits TLS verification
+errors that \texttt{curl} avoids (\emph{currency-exchange}) or encourages extra interactive model turns
+(\emph{parcel-postage}). Letting the interpreter verify the ECB's certificate as \texttt{curl} does would remove the largest overhead the
 modification added.
 
 \aw{[aw153: update the conclusion once results across all ten tasks are integrated.]}
@@ -415,7 +415,7 @@ DeepSeek V4.1 Flash), \texttt{codex} averaged \EventOrderPlannerCodexTools{} too
 \input{task0_appendix.tex}
 
 %-------------------------------------------------------------------------------
-\section{Case Prompts for New and Modified Verifiers}
+\section{Validator Development Prompt and Case Prompts}
 \label{app:prompts}
 
 \paragraph{Prompt used to write the verifiers.} The prompt given to the coding agent (translated from Chinese):
@@ -425,9 +425,9 @@ Zhouxiang's five tasks are to be run.''
 
 \paragraph{Case prompts.}
 
-
 \input{prompts.tex}
 
-\paragraph{\aw{aw153's tasks.}} \aw{[aw153: include the prompts of the cases whose verifiers aw153 wrote or modified.]}
+\paragraph{\aw{aw153's tasks.}} \aw{[aw153: include any prompts used to develop aw153's verifiers and the case prompts
+for aw153's new or modified cases.]}
 
 \end{document}
