@@ -1,0 +1,30 @@
+\begin{center}\footnotesize
+\begin{tabular}{llrrrcr}\toprule
+Task & Model & Cached & Input & Output & Right & Latency (s) \\\midrule
+event-order-planner & DeepSeek & 2,291 & 6,014 & 865 & 28/30 & 3.6 \\
+ & GLM & 0 & 5,058 & 370 & 5/10 & 9.6 \\
+\addlinespace
+flight-router & DeepSeek & 16,755 & 21,852 & 2,550 & 30/30 & 8.8 \\
+ & GLM & 211 & 10,157 & 635 & 8/10 & 16.0 \\
+\addlinespace
+currency-exchange & DeepSeek & 9,242 & 15,166 & 1,175 & 29/30 & 15.1 \\
+ & GLM & 9,382 & 20,030 & 564 & 6/10 & 21.2 \\
+\addlinespace
+parcel-postage & DeepSeek & 15,121 & 23,847 & 3,512 & 29/30 & 10.5 \\
+ & GLM & 6,829 & 16,684 & 1,315 & 6/10 & 24.3 \\
+\addlinespace
+oscar-film-finder & DeepSeek & 21,871 & 28,723 & 2,660 & 30/30 & 11.1 \\
+ & GLM & 15,814 & 38,901 & 1,362 & 10/10 & 31.7 \\
+\addlinespace
+\aw{citations-not-on-pubmed} & \aw{DeepSeek} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+ & \aw{GLM} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+\aw{pubmed-coauthor-paper-count} & \aw{DeepSeek} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+ & \aw{GLM} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+\aw{pubmed-full-text-available} & \aw{DeepSeek} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+ & \aw{GLM} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+\aw{aw153-task-4} & \aw{DeepSeek} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+ & \aw{GLM} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+\aw{aw153-task-5} & \aw{DeepSeek} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+ & \aw{GLM} & \aw{--} & \aw{--} & \aw{--} & \aw{--} & \aw{--} \\
+\bottomrule\end{tabular}\end{center}
+\InputIfFileExists{failures_pi.tex}{}{\input{failures_pi_generated.tex}}
